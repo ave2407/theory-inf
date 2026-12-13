@@ -5,12 +5,13 @@
 - `linear_6_3_code.json` — готовое описание этого кода. В `generator` лежат строки матрицы G. В `leaders` индекс — синдром, записанный числом, а значение — маска предполагаемой ошибки, тоже записанная числом.
 - `invalid_g.txt` — матрица, у которой первые три столбца не образуют единичную матрицу.
 
-Команды запускаются из корня репозитория.
+Команды запускаются из корня репозитория. Готовые примеры лежат в `hw2/examples/`. Новые файлы программа записывает в `hw2/output/`, этот каталог игнорируется Git.
 
 ```bash
-python3 hw2/main.py build hw2/examples/linear_6_3_g.txt /tmp/hw2-linear.json --p 1/10
-python3 hw2/main.py encode --code hw2/examples/linear_6_3_code.json 101 --error 010000
-python3 hw2/main.py decode hw2/examples/linear_6_3_code.json 111101
+mkdir -p hw2/output
+python3 hw2/main.py build hw2/examples/linear_6_3_g.txt hw2/output/linear_6_3_code.json --p 1/10
+python3 hw2/main.py encode --code hw2/output/linear_6_3_code.json 101 --error 010000
+python3 hw2/main.py decode hw2/output/linear_6_3_code.json 111101
 ```
 
 Для кода `[6, 3]` расстояние равно 3 и гарантированно исправляется одна ошибка. Сообщение `101` кодируется в `101101`. Маска `010000` меняет второй бит, поэтому принимаем `111101`. Декодер получает синдром `101`, берёт лидера `010000` и восстанавливает сообщение `101`.
@@ -24,5 +25,5 @@ python3 hw2/main.py encode --code hw2/examples/linear_6_3_code.json 101 --p 1/10
 Проверка ошибочного входа должна завершиться сообщением о первых трёх столбцах и кодом возврата 2.
 
 ```bash
-python3 hw2/main.py build hw2/examples/invalid_g.txt /tmp/hw2-invalid.json
+python3 hw2/main.py build hw2/examples/invalid_g.txt hw2/output/invalid.json
 ```
