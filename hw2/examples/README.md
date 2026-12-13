@@ -43,3 +43,14 @@ mkdir -p hw2/output
 python3 hw2/main.py --variant
 python3 hw2/main.py build hw2/output/variant2_code.json
 ```
+
+## Подбор скорости
+
+```bash
+python3 hw2/main.py rate
+python3 hw2/main.py rate --epsilon 1/10
+```
+
+Команда фиксирует `n` и для каждого `k` строит один код с тем же `seed`.
+Для варианта 2 при пороге `1/10000` среди проверенных кодов подходящего нет.
+При пороге `1/10` подходит `k=19`, вероятность ошибки около `0.07182`.

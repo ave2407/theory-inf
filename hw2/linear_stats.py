@@ -1,7 +1,7 @@
 from fractions import Fraction
 from math import comb
 
-from linear import syndrome_columns
+from linear import build_syndrome_table, parity_check_matrix, random_generator, syndrome_columns
 
 
 def minimum_distance(check: list[str]) -> int:
@@ -43,6 +43,22 @@ def error_probability(spectrum: list[int], p: Fraction) -> Fraction:
             # У каждой маски веса weight одна и та же вероятность.
             success += count * p**weight * (1 - p) ** (n - weight)
     return 1 - success
+
+
+def rate_results(n: int, p: Fraction, seed: int) -> list[tuple[int, Fraction]]:
+    """Считает точную вероятность ошибки одного случайного кода для каждого k."""
+    if n < 2:
+        raise ValueError("Для подбора скорости требуется n ≥ 2")
+
+    results = []
+    for r in range(1, min(n - 1, 16) + 1):
+        k = n - r
+        # random_generator каждый раз начинает с того же seed.
+        generator = random_generator(n, k, seed)
+        leaders = build_syndrome_table(parity_check_matrix(generator))
+        spectrum = leader_spectrum(leaders, n)
+        results.append((k, error_probability(spectrum, p)))
+    return results
 
 
 def distance_bounds(n: int, r: int) -> tuple[int, int, int]:

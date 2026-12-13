@@ -1,10 +1,11 @@
 import argparse
 import sys
+from fractions import Fraction
 from pathlib import Path
 from random import Random
 from time import perf_counter
 
-from channel import parse_probability, random_errors
+from channel import channel_capacity, parse_fraction, parse_probability, random_errors
 from linear import (
     build_syndrome_table,
     decode,
@@ -21,6 +22,7 @@ from linear_stats import (
     error_probability,
     leader_spectrum,
     minimum_distance,
+    rate_results,
 )
 from variant import DEFAULT_VARIANT
 
@@ -109,6 +111,34 @@ def run_decode(args: argparse.Namespace) -> None:
     print(f"Сообщение: {corrected[:k]}")
 
 
+def run_rate(args: argparse.Namespace) -> None:
+    start = perf_counter()
+    p = parse_probability(args.p) if args.p is not None else DEFAULT_VARIANT.p
+    epsilon = parse_fraction(args.epsilon, "epsilon") if args.epsilon is not None else DEFAULT_VARIANT.epsilon
+    if not 0 < epsilon < 1:
+        raise ValueError("epsilon должна быть строго между 0 и 1")
+    results = rate_results(args.n, p, args.seed)
+
+    print(f"n={args.n}, p={p}, epsilon={epsilon}, seed={args.seed}")
+    print("k\tТочная вероятность ошибки\tПриближение")
+    for k, probability in results:
+        print(f"{k}\t{probability}\t{float(probability):.12g}")
+
+    # k идут по убыванию, поэтому первое подходящее значение — наибольшее.
+    best_k = next((k for k, probability in results if probability <= epsilon), None)
+    if best_k is None:
+        print("Среди проверенных кодов подходящий код не найден")
+    else:
+        rate = Fraction(best_k, args.n)
+        capacity = channel_capacity(p)
+        relation = "≤" if rate <= capacity else ">"
+        print(f"Наибольшее подходящее k: {best_k}")
+        print(f"Скорость R={best_k}/{args.n} ≈ {float(rate):.12g}")
+        print(f"Пропускная способность c(p) ≈ {capacity:.12g}")
+        print(f"Численное сравнение: R {relation} c(p)")
+    print(f"Время подбора скорости: {perf_counter() - start:.3f} с", file=sys.stderr)
+
+
 def add_linear_commands(commands) -> None:
     build_command = commands.add_parser("build", help="Построить таблицу синдромов")
     build_command.add_argument("generator", nargs="?", type=Path, help="Файл с матрицей G")
@@ -134,3 +164,10 @@ def add_linear_commands(commands) -> None:
     decode_command.add_argument("code", type=Path, help="Файл с описанием кода")
     decode_command.add_argument("received", help="Принятый вектор")
     decode_command.set_defaults(run=run_decode)
+
+    rate_command = commands.add_parser("rate", help="Подобрать скорость по порогу ошибки")
+    rate_command.add_argument("--n", type=int, default=DEFAULT_VARIANT.n, help=f"Длина слова, по умолчанию {DEFAULT_VARIANT.n}")
+    rate_command.add_argument("--p", help=f"Вероятность переворота бита, по умолчанию {DEFAULT_VARIANT.p}")
+    rate_command.add_argument("--epsilon", help=f"Допустимая вероятность ошибки, по умолчанию {DEFAULT_VARIANT.epsilon}")
+    rate_command.add_argument("--seed", type=int, default=DEFAULT_VARIANT.seed, help=f"Зерно генератора, по умолчанию {DEFAULT_VARIANT.seed}")
+    rate_command.set_defaults(run=run_rate)
