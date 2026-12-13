@@ -31,16 +31,6 @@ def leader_spectrum(leaders: list[int], n: int) -> list[int]:
     return counts
 
 
-def parse_probability(text: str) -> Fraction:
-    try:
-        p = Fraction(text)
-    except (ValueError, ZeroDivisionError) as exc:
-        raise ValueError("p должна быть дробью или десятичным числом") from exc
-    if not 0 < p < Fraction(1, 2):
-        raise ValueError("p должна быть строго между 0 и 1/2")
-    return p
-
-
 def error_probability(spectrum: list[int], p: Fraction) -> Fraction:
     n = len(spectrum) - 1
     success = Fraction(0)

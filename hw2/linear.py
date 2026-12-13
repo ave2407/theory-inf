@@ -1,4 +1,5 @@
 from collections import deque
+from random import Random
 
 
 def xor_bits(left: str, right: str) -> str:
@@ -11,6 +12,22 @@ def encode(message: str, generator: list[str]) -> str:
         if bit == "1":
             codeword = xor_bits(codeword, row)
     return codeword
+
+
+def random_generator(n: int, k: int, seed: int) -> list[str]:
+    if not 1 <= k < n:
+        raise ValueError("Для построения G требуется 1 ≤ k < n")
+    r = n - k
+    if r > 16:
+        raise ValueError("Для таблицы синдромов допустимо не более 16 проверочных строк")
+
+    rng = Random(seed)
+    generator = []
+    for index in range(k):
+        identity_row = "0" * index + "1" + "0" * (k - index - 1)
+        parity_row = "".join(str(rng.randrange(2)) for _ in range(r))
+        generator.append(identity_row + parity_row)
+    return generator
 
 
 def parity_check_matrix(generator: list[str]) -> list[str]:
