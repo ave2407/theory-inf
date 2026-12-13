@@ -3,6 +3,7 @@ from random import Random
 
 
 def parse_probability(text: str) -> Fraction:
+    """Читает p как точную дробь прямо из строки."""
     try:
         p = Fraction(text)
     except (ValueError, ZeroDivisionError) as exc:
@@ -13,6 +14,7 @@ def parse_probability(text: str) -> Fraction:
 
 
 def random_errors(n: int, p: Fraction, rng: Random) -> str:
+    """Строит маску из n независимых битов с вероятностью единицы p."""
     numerator = p.numerator
     denominator = p.denominator
     # Для каждого бита ровно numerator из denominator исходов означают ошибку.

@@ -3,10 +3,12 @@ from random import Random
 
 
 def xor_bits(left: str, right: str) -> str:
+    """Складывает две строки битов покоординатно по модулю 2."""
     return "".join(str(int(a) ^ int(b)) for a, b in zip(left, right, strict=True))
 
 
 def encode(message: str, generator: list[str]) -> str:
+    """Считает uG: складывает строки G, которым в сообщении u соответствуют единицы."""
     codeword = "0" * len(generator[0])
     for bit, row in zip(message, generator, strict=True):
         if bit == "1":
@@ -15,6 +17,7 @@ def encode(message: str, generator: list[str]) -> str:
 
 
 def random_generator(n: int, k: int, seed: int) -> list[str]:
+    """Строит G = (I_k | P), где каждый бит правого блока P случаен."""
     if not 1 <= k < n:
         raise ValueError("Для построения G требуется 1 ≤ k < n")
     r = n - k
@@ -31,6 +34,7 @@ def random_generator(n: int, k: int, seed: int) -> list[str]:
 
 
 def parity_check_matrix(generator: list[str]) -> list[str]:
+    """Строит H = (P^T | I_r) из G = (I_k | P), чтобы G H^T = 0."""
     k = len(generator)
     r = len(generator[0]) - k
     check = []
@@ -42,11 +46,12 @@ def parity_check_matrix(generator: list[str]) -> list[str]:
 
 
 def syndrome_columns(check: list[str]) -> list[int]:
-    # Храним каждый двоичный столбец как число, чтобы складывать столбцы одним XOR.
+    """Записывает столбцы H числами, чтобы складывать столбцы одним XOR."""
     return [int("".join(column), 2) for column in zip(*check, strict=True)]
 
 
 def syndrome(bits: str, columns: list[int]) -> int:
+    """Считает H y^T: складывает столбцы H на единичных позициях слова y."""
     value = 0
     for bit, column in zip(bits, columns, strict=True):
         if bit == "1":
@@ -55,6 +60,7 @@ def syndrome(bits: str, columns: list[int]) -> int:
 
 
 def build_syndrome_table(check: list[str]) -> list[int]:
+    """Находит для каждого синдрома маску с наименьшим числом единиц."""
     r = len(check)
     if not 1 <= r <= 16:
         raise ValueError("Для таблицы синдромов нужно от 1 до 16 проверочных строк")
@@ -79,6 +85,7 @@ def build_syndrome_table(check: list[str]) -> list[int]:
 
 
 def decode(received: str, columns: list[int], leaders: list[int]) -> tuple[int, str, str]:
+    """Находит лидера по синдрому y и исправляет слово через XOR с этой маской."""
     value = syndrome(received, columns)
     error = format(leaders[value], f"0{len(received)}b")
     return value, error, xor_bits(received, error)
