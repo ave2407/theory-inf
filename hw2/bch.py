@@ -1,3 +1,5 @@
+# Начало сгенерированного фрагмента (OpenAI Codex).
+
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -117,3 +119,5 @@ def read_bch(path: Path) -> BCHCode:
     if (code.n, code.k, code.g) != (data["N"], data["K"], data["g"]):
         raise ValueError("N, K или g не соответствуют параметрам кода БЧХ")
     return code
+
+# Конец сгенерированного фрагмента (OpenAI Codex).

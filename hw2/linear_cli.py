@@ -1,3 +1,5 @@
+# Начало сгенерированного фрагмента (OpenAI Codex).
+
 import argparse
 import sys
 from fractions import Fraction
@@ -202,3 +204,5 @@ def add_linear_commands(commands) -> None:
     simulation.add_argument("--p", help=f"Вероятность переворота бита, по умолчанию {DEFAULT_VARIANT.p}")
     simulation.add_argument("--seed", type=int, default=DEFAULT_VARIANT.seed)
     simulation.set_defaults(run=run_simulation)
+
+# Конец сгенерированного фрагмента (OpenAI Codex).

@@ -1,3 +1,5 @@
+# Начало сгенерированного фрагмента (OpenAI Codex).
+
 import argparse
 
 from bch_channel_cli import add_bch_channel_commands
@@ -37,3 +39,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# Конец сгенерированного фрагмента (OpenAI Codex).

@@ -1,3 +1,5 @@
+# Начало сгенерированного фрагмента (OpenAI Codex).
+
 import argparse
 import json
 from pathlib import Path
@@ -65,8 +67,11 @@ def run_bch_encode(args: argparse.Namespace) -> None:
     code = read_bch(args.code)
     message = read_vector(args.message, code.k, "Сообщение")
     word = code.encode(message)
+    residue = remainder(word, code.g)
+    if residue:
+        raise ValueError("Кодовое слово должно делиться на g")
     print(f"Кодовое слово: {vector(word, code.n)}")
-    print(f"Остаток от деления на g: {remainder(word, code.g)}")
+    print(f"Остаток от деления на g: {residue}")
 
 
 def add_field_input(command) -> None:
@@ -99,3 +104,5 @@ def add_bch_commands(commands) -> None:
     encode.add_argument("code", type=Path, help="Файл с описанием кода")
     encode.add_argument("message", help="Информационные биты от младшего коэффициента")
     encode.set_defaults(run=run_bch_encode)
+
+# Конец сгенерированного фрагмента (OpenAI Codex).

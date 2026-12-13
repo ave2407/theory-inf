@@ -1,3 +1,5 @@
+# Начало сгенерированного фрагмента (OpenAI Codex).
+
 import json
 from math import gcd
 from pathlib import Path
@@ -100,3 +102,5 @@ def field_from_description(data: object) -> Field:
     if not isinstance(data, dict) or type(data.get("m")) is not int or type(data.get("primitive")) is not int:
         raise ValueError("Описание поля должно содержать целые m и primitive")
     return Field(data["m"], data["primitive"])
+
+# Конец сгенерированного фрагмента (OpenAI Codex).

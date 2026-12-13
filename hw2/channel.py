@@ -1,3 +1,5 @@
+# Начало сгенерированного фрагмента (OpenAI Codex).
+
 from fractions import Fraction
 from math import log2
 from random import Random
@@ -33,3 +35,5 @@ def random_errors(n: int, p: Fraction, rng: Random) -> str:
     denominator = p.denominator
     # Для каждого бита ровно numerator из denominator исходов означают ошибку.
     return "".join("1" if rng.randrange(denominator) < numerator else "0" for _ in range(n))
+
+# Конец сгенерированного фрагмента (OpenAI Codex).

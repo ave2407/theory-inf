@@ -1,3 +1,5 @@
+# Начало сгенерированного фрагмента (OpenAI Codex).
+
 from collections import deque
 from random import Random
 
@@ -99,3 +101,5 @@ def decode(received: str, columns: list[int], leaders: list[int]) -> tuple[int, 
     value = syndrome(received, columns)
     error = format(leaders[value], f"0{len(received)}b")
     return value, error, xor_bits(received, error)
+
+# Конец сгенерированного фрагмента (OpenAI Codex).

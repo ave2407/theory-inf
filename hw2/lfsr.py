@@ -1,3 +1,5 @@
+# Начало сгенерированного фрагмента (OpenAI Codex).
+
 from field import Field
 
 
@@ -43,3 +45,5 @@ def connection_attempts(field: Field, sequence: list[int], limit: int):
         yield length, result
         if result is not None:
             return
+
+# Конец сгенерированного фрагмента (OpenAI Codex).

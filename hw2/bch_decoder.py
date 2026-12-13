@@ -1,3 +1,5 @@
+# Начало сгенерированного фрагмента (OpenAI Codex).
+
 from dataclasses import dataclass
 
 from bch import BCHCode
@@ -61,3 +63,5 @@ class BCHDecoder:
         if remainder(corrected, self.code.g):
             return None, "исправленное слово не делится на g"
         return (corrected, error), ""
+
+# Конец сгенерированного фрагмента (OpenAI Codex).

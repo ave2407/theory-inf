@@ -1,3 +1,5 @@
+# Начало сгенерированного фрагмента (OpenAI Codex).
+
 from fractions import Fraction
 
 
@@ -29,3 +31,5 @@ DEFAULT_VARIANT = Variant(STUDENT_NUMBER)
 def print_variant() -> None:
     for name, value in vars(DEFAULT_VARIANT).items():
         print(f"{name}={value}")
+
+# Конец сгенерированного фрагмента (OpenAI Codex).

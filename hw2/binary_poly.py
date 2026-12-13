@@ -1,8 +1,12 @@
+# Начало сгенерированного фрагмента (OpenAI Codex).
+
 from linear_files import check_bits
 
 
 def remainder(polynomial: int, divisor: int) -> int:
     """Делит над F₂, убирая старший член сдвинутым делителем через XOR."""
+    if divisor <= 0:
+        raise ValueError("Делитель должен быть ненулевым двоичным многочленом")
     while polynomial.bit_length() >= divisor.bit_length():
         shift = polynomial.bit_length() - divisor.bit_length()
         polynomial ^= divisor << shift
@@ -36,3 +40,5 @@ def vector(value: int, width: int) -> str:
 def read_vector(bits: str, width: int, name: str) -> int:
     check_bits(bits, width, name)
     return int(bits[::-1], 2)
+
+# Конец сгенерированного фрагмента (OpenAI Codex).

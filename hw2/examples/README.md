@@ -1,4 +1,6 @@
-# Примеры для задачи 2.1
+# Примеры для задач 2.1–2.3
+
+## 2.1. Линейный код
 
 - `repetition_g.txt` — матрица кода повторения `[3, 1]`.
 - `linear_6_3_g.txt` — матрица кода `[6, 3]`. На входе три бита, на выходе шесть.
@@ -54,3 +56,54 @@ python3 hw2/main.py rate --epsilon 1/10
 Команда фиксирует `n` и для каждого `k` строит один код с тем же `seed`.
 Для варианта 2 при пороге `1/10000` среди проверенных кодов подходящего нет.
 При пороге `1/10` подходит `k=19`, вероятность ошибки около `0.07182`.
+
+### Симуляция и оценка Пранжа
+
+```bash
+sh hw2/run.sh simulate hw2/examples/linear_6_3_code.json --simulate 1000 --p 1/10
+sh hw2/run.sh --prange-bound 10 4 2
+```
+
+## 2.2. Поле и код БЧХ
+
+`field4.json` содержит описание поля с многочленом `x^4 + x + 1`.
+`invalid_field_config.json` задаёт неприводимый многочлен степени 4 с
+непримитивным корнем. Для поля и кодов целые числа `primitive` и `g`
+хранят коэффициент при `x^i` в бите `i`.
+
+```bash
+sh hw2/run.sh field --m 4 --table --output hw2/output/field4.json
+sh hw2/run.sh field-calc a^3 0100 --field hw2/examples/field4.json
+sh hw2/run.sh field --m 4 --config hw2/examples/invalid_field_config.json
+sh hw2/run.sh bch-build hw2/output/bch15.json --m 4 --t 2 --spectrum
+sh hw2/run.sh bch-encode hw2/examples/bch15_code.json 1010010
+```
+
+Векторы поля и БЧХ печатаются в порядке коэффициентов `1, x, x^2, …`.
+Например, элемент поля `0100` соответствует α, его можно задать как `a^1`.
+`bch15_code.json` и `bch31_code.json` — готовые описания кодов `[15, 7]`
+и `[31, 21]`.
+
+## 2.3. Передача текста
+
+```bash
+sh hw2/run.sh bch-send hw2/examples/bch15_code.json hw2/examples/text_utf8.txt hw2/output/received.json --p 1/100 --seed 2
+sh hw2/run.sh bch-decode hw2/examples/bch15_code.json hw2/output/received.json hw2/output/restored.txt
+cmp hw2/examples/text_utf8.txt hw2/output/restored.txt
+sh hw2/run.sh bch-decode hw2/examples/bch15_code.json --syndrome hw2/examples/bch15_syndromes.txt
+sh hw2/run.sh bch-lfsr --field hw2/examples/field4.json --lfsr hw2/examples/lfsr_sequence.txt
+sh hw2/run.sh bch-simulate hw2/examples/bch31_code.json --simulate 10000
+```
+
+- `bch_received15.json` — готовый результат той же передачи. В JSON только
+  длина текста в байтах `byte_count` и массив строк `received`.
+- `bch15_syndromes.txt` — четыре элемента поля через пробел. Декодер должен
+  найти позиции 1 и 10 при нумерации с нуля. `bch15_zero_syndromes.txt`
+  проверяет случай без ошибок.
+- `lfsr_sequence.txt` — шесть элементов поля через пробел. Кратчайшая длина
+  регистра равна 2.
+- `empty_utf8.txt` проверяет нулевую длину файла и отсутствие блоков.
+
+Внутри байта текста первым идёт старший бит. Первый бит каждого блока
+становится коэффициентом при `x^0`. После декодирования программа сохраняет
+восстановленные байты и проверяет, образуют ли они корректный UTF‑8.

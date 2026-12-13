@@ -1,3 +1,5 @@
+# Начало сгенерированного фрагмента (OpenAI Codex).
+
 import json
 from fractions import Fraction
 from math import comb
@@ -67,7 +69,7 @@ def tail_probability(n: int, t: int, p: Fraction) -> Fraction:
     return 1 - sum(comb(n, weight) * p**weight * (1 - p)**(n - weight) for weight in range(t + 1))
 
 
-def simulate_bch(code: BCHCode, count: int, p: Fraction, seed: int):
+def simulate_bch(code: BCHCode, count: int, p: Fraction, seed: int) -> tuple[int, int, int, int, int | None]:
     """Передаёт одни и те же блоки обоим декодерам и сверяет каждый исход."""
     if count < 1:
         raise ValueError("Число блоков должно быть положительным")
@@ -95,8 +97,11 @@ def simulate_bch(code: BCHCode, count: int, p: Fraction, seed: int):
             failed = correction[0] != word
             miscorrections += failed
             success += not failed
-        mismatches += failed != (mask.bit_count() > code.t)
+        above_radius = mask.bit_count() > code.t
+        mismatches += failed != above_radius
         if table_failures is not None:
             leader = leaders[xor_selected(received, columns)]
             table_failures += (received ^ leader) != word
     return success, refusals, miscorrections, mismatches, table_failures
+
+# Конец сгенерированного фрагмента (OpenAI Codex).

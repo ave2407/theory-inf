@@ -1,3 +1,5 @@
+# Начало сгенерированного фрагмента (OpenAI Codex).
+
 from fractions import Fraction
 from math import comb
 from random import Random
@@ -77,8 +79,9 @@ def simulate_linear(generator: list[str], leaders: list[int], count: int, p: Fra
     for _ in range(count):
         word = xor_selected(rng.getrandbits(k), rows)
         received = word ^ int(random_errors(n, p, rng), 2)
-        leader = leaders[xor_selected(received, columns)]
-        failures += received ^ leader != word
+        syndrome = xor_selected(received, columns)
+        corrected = received ^ leaders[syndrome]
+        failures += corrected != word
     return failures
 
 
@@ -112,3 +115,5 @@ def distance_bounds(n: int, r: int) -> tuple[int, int, int]:
             break
         existence = distance
     return hamming, r + 1, existence
+
+# Конец сгенерированного фрагмента (OpenAI Codex).

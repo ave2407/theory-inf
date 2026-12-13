@@ -1,3 +1,5 @@
+# Начало сгенерированного фрагмента (OpenAI Codex).
+
 import json
 from pathlib import Path
 
@@ -54,3 +56,5 @@ def read_code(path: Path) -> tuple[list[str], list[int]]:
     ):
         raise ValueError("В описании кода некорректная таблица синдромов")
     return generator, leaders
+
+# Конец сгенерированного фрагмента (OpenAI Codex).
