@@ -22,7 +22,9 @@ from linear_stats import (
     error_probability,
     leader_spectrum,
     minimum_distance,
+    prange_bound,
     rate_results,
+    simulate_linear,
 )
 from variant import DEFAULT_VARIANT
 
@@ -139,6 +141,28 @@ def run_rate(args: argparse.Namespace) -> None:
     print(f"Время подбора скорости: {perf_counter() - start:.3f} с", file=sys.stderr)
 
 
+def run_simulation(args: argparse.Namespace) -> None:
+    generator, leaders = read_code(args.code)
+    count = args.simulate
+    p = parse_probability(args.p) if args.p is not None else DEFAULT_VARIANT.p
+    failures = simulate_linear(generator, leaders, count, p, args.seed)
+    frequency = Fraction(failures, count)
+    exact = error_probability(leader_spectrum(leaders, len(generator[0])), p)
+    print(f"T={count}, p={p}, seed={args.seed}")
+    print(f"Ошибки: {failures}/{count}")
+    print(f"Частота ошибок: {float(frequency):.12g}")
+    print(f"Точная вероятность: {exact} ≈ {float(exact):.12g}")
+    print(f"Модуль отклонения: {float(abs(frequency - exact)):.12g}")
+
+
+def run_prange(n: int, r: int, w: int) -> None:
+    rows, iterations, bits, operations = prange_bound(n, r, w)
+    print(f"Строк таблицы 2^r: {rows}")
+    print(f"Нижняя оценка числа итераций A: {iterations}")
+    print(f"Объём лидеров в битах: {bits}")
+    print(f"Условный показатель A·r²·n: {operations}")
+
+
 def add_linear_commands(commands) -> None:
     build_command = commands.add_parser("build", help="Построить таблицу синдромов")
     build_command.add_argument("generator", nargs="?", type=Path, help="Файл с матрицей G")
@@ -171,3 +195,10 @@ def add_linear_commands(commands) -> None:
     rate_command.add_argument("--epsilon", help=f"Допустимая вероятность ошибки, по умолчанию {DEFAULT_VARIANT.epsilon}")
     rate_command.add_argument("--seed", type=int, default=DEFAULT_VARIANT.seed, help=f"Зерно генератора, по умолчанию {DEFAULT_VARIANT.seed}")
     rate_command.set_defaults(run=run_rate)
+
+    simulation = commands.add_parser("simulate", help="Измерить частоту ошибок линейного кода")
+    simulation.add_argument("code", type=Path, help="Файл с описанием кода")
+    simulation.add_argument("--simulate", type=int, required=True, metavar="T")
+    simulation.add_argument("--p", help=f"Вероятность переворота бита, по умолчанию {DEFAULT_VARIANT.p}")
+    simulation.add_argument("--seed", type=int, default=DEFAULT_VARIANT.seed)
+    simulation.set_defaults(run=run_simulation)

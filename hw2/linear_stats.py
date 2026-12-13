@@ -1,7 +1,9 @@
 from fractions import Fraction
 from math import comb
+from random import Random
 
-from linear import build_syndrome_table, parity_check_matrix, random_generator, syndrome_columns
+from channel import random_errors
+from linear import build_syndrome_table, parity_check_matrix, random_generator, syndrome_columns, xor_selected
 
 
 def minimum_distance(check: list[str]) -> int:
@@ -59,6 +61,34 @@ def rate_results(n: int, p: Fraction, seed: int) -> list[tuple[int, Fraction]]:
         spectrum = leader_spectrum(leaders, n)
         results.append((k, error_probability(spectrum, p)))
     return results
+
+
+def simulate_linear(generator: list[str], leaders: list[int], count: int, p: Fraction, seed: int) -> int:
+    """Кодирует случайные сообщения, передаёт их и считает ошибки декодера."""
+    if count < 1:
+        raise ValueError("Число сообщений должно быть положительным")
+    k = len(generator)
+    n = len(generator[0])
+    # Строки печатаются старшим битом вперёд, а xor_selected нумерует с младшего.
+    rows = [int(row, 2) for row in reversed(generator)]
+    columns = syndrome_columns(parity_check_matrix(generator))[::-1]
+    rng = Random(seed)
+    failures = 0
+    for _ in range(count):
+        word = xor_selected(rng.getrandbits(k), rows)
+        received = word ^ int(random_errors(n, p, rng), 2)
+        leader = leaders[xor_selected(received, columns)]
+        failures += received ^ leader != word
+    return failures
+
+
+def prange_bound(n: int, r: int, w: int) -> tuple[int, Fraction, int, Fraction]:
+    """Оценивает число итераций Пранжа и размер таблицы лидеров."""
+    if not 1 <= r < n or not 0 <= w <= r:
+        raise ValueError("Для оценки Пранжа нужны 1 ≤ r < n и 0 ≤ w ≤ r")
+    rows = 2**r
+    iterations = Fraction(comb(n, w), comb(r, w))
+    return rows, iterations, n * rows, iterations * r**2 * n
 
 
 def distance_bounds(n: int, r: int) -> tuple[int, int, int]:

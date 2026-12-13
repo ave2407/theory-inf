@@ -7,6 +7,16 @@ def xor_bits(left: str, right: str) -> str:
     return "".join(str(int(a) ^ int(b)) for a, b in zip(left, right, strict=True))
 
 
+def xor_selected(mask: int, values: list[int]) -> int:
+    """Складывает values[i] для установленных битов i, считая от младшего."""
+    result = 0
+    while mask:
+        bit = mask & -mask
+        result ^= values[bit.bit_length() - 1]
+        mask ^= bit
+    return result
+
+
 def encode(message: str, generator: list[str]) -> str:
     """Считает uG: складывает строки G, которым в сообщении u соответствуют единицы."""
     codeword = "0" * len(generator[0])
