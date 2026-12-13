@@ -1,5 +1,7 @@
 import argparse
+import sys
 from pathlib import Path
+from time import perf_counter
 
 from linear import (
     build_syndrome_table,
@@ -11,17 +13,42 @@ from linear import (
     xor_bits,
 )
 from linear_files import check_bits, read_code, read_generator, write_code
+from linear_stats import (
+    distance_bounds,
+    error_probability,
+    leader_spectrum,
+    minimum_distance,
+    parse_probability,
+)
 
 
 def run_build(args: argparse.Namespace) -> None:
+    start = perf_counter()
+    p = parse_probability(args.p) if args.p is not None else None
     generator = read_generator(args.generator)
     check = parity_check_matrix(generator)
     leaders = build_syndrome_table(check)
+    n = len(generator[0])
+    r = len(check)
+    distance = minimum_distance(check)
+    spectrum = leader_spectrum(leaders, n)
+    hamming, singleton, existence = distance_bounds(n, r)
     write_code(args.output, generator, leaders)
 
     print("Проверочная матрица H")
     print("\n".join(check))
     print(f"Число синдромов: {len(leaders)}")
+    print(f"Расстояние d: {distance}")
+    print(f"Гарантированно исправляет ошибок: {(distance - 1) // 2}")
+    print(f"Спектр лидеров по весам от 0 до {n}: {spectrum}")
+    print(f"Проверка суммы спектра: {sum(spectrum)} = 2^{r} = {1 << r}")
+    if p is not None:
+        probability = error_probability(spectrum, p)
+        print(f"Вероятность ошибки при p={p}: {probability} ≈ {float(probability):.12g}")
+    print(f"Граница Хэмминга: d ≤ {hamming}")
+    print(f"Граница Синглтона: d ≤ {singleton}")
+    print(f"Граница Варшамова — Гильберта: существует код с d ≥ {existence}")
+    print(f"Время построения: {perf_counter() - start:.3f} с", file=sys.stderr)
 
 
 def run_encode(args: argparse.Namespace) -> None:
@@ -58,6 +85,7 @@ def add_linear_commands(commands) -> None:
     build_command = commands.add_parser("build", help="Построить таблицу синдромов")
     build_command.add_argument("generator", type=Path, help="Файл с матрицей G")
     build_command.add_argument("output", type=Path, help="Файл с описанием кода")
+    build_command.add_argument("--p", help="Вероятность переворота одного бита")
     build_command.set_defaults(run=run_build)
 
     encode_command = commands.add_parser("encode", help="Закодировать сообщение")
