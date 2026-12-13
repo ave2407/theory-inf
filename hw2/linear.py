@@ -1,3 +1,6 @@
+from collections import deque
+
+
 def xor_bits(left: str, right: str) -> str:
     return "".join(str(int(a) ^ int(b)) for a, b in zip(left, right, strict=True))
 
@@ -8,3 +11,57 @@ def encode(message: str, generator: list[str]) -> str:
         if bit == "1":
             codeword = xor_bits(codeword, row)
     return codeword
+
+
+def parity_check_matrix(generator: list[str]) -> list[str]:
+    k = len(generator)
+    r = len(generator[0]) - k
+    check = []
+    for index in range(r):
+        transposed_row = "".join(row[k + index] for row in generator)
+        identity_row = "0" * index + "1" + "0" * (r - index - 1)
+        check.append(transposed_row + identity_row)
+    return check
+
+
+def syndrome_columns(check: list[str]) -> list[int]:
+    # Храним каждый двоичный столбец как число, чтобы складывать столбцы одним XOR.
+    return [int("".join(column), 2) for column in zip(*check, strict=True)]
+
+
+def syndrome(bits: str, columns: list[int]) -> int:
+    value = 0
+    for bit, column in zip(bits, columns, strict=True):
+        if bit == "1":
+            value ^= column
+    return value
+
+
+def build_syndrome_table(check: list[str]) -> list[int]:
+    r = len(check)
+    if not 1 <= r <= 16:
+        raise ValueError("Для таблицы синдромов нужно от 1 до 16 проверочных строк")
+
+    columns = syndrome_columns(check)
+    n = len(columns)
+    leaders = [-1] * (1 << r)
+    leaders[0] = 0
+    queue = deque([0])
+    while queue:
+        current = queue.popleft()
+        # Очередь рассматривает ошибки по весу. Первая найденная маска минимальна.
+        for index, column in enumerate(columns):
+            neighbor = current ^ column
+            if leaders[neighbor] == -1:
+                flipped_bit = 1 << (n - 1 - index)
+                leaders[neighbor] = leaders[current] ^ flipped_bit
+                queue.append(neighbor)
+    if -1 in leaders:
+        raise ValueError("Проверочная матрица H должна иметь полный ранг")
+    return leaders
+
+
+def decode(received: str, columns: list[int], leaders: list[int]) -> tuple[int, str, str]:
+    value = syndrome(received, columns)
+    error = format(leaders[value], f"0{len(received)}b")
+    return value, error, xor_bits(received, error)
