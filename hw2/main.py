@@ -1,5 +1,6 @@
 import argparse
 
+from bch_cli import add_bch_commands
 from linear_cli import add_linear_commands, run_prange
 from variant import print_variant
 
@@ -11,6 +12,7 @@ def main() -> None:
     standalone.add_argument("--prange-bound", nargs=3, type=int, metavar=("N", "R", "W"), help="Оценка Пранжа")
     commands = parser.add_subparsers(dest="command")
     add_linear_commands(commands)
+    add_bch_commands(commands)
 
     args = parser.parse_args()
     if args.variant:
