@@ -27,3 +27,15 @@ python3 hw2/main.py encode --code hw2/examples/linear_6_3_code.json 101 --p 1/10
 ```bash
 python3 hw2/main.py build hw2/examples/invalid_g.txt hw2/output/invalid.json
 ```
+
+## Свой вариант
+
+Номер в списке задаётся в `hw2/variant.py`. Команда `--variant` вычисляет
+и показывает параметры. В рабочую команду подставляем нужные параметры явно,
+чтобы та же команда принимала и другие значения.
+
+```bash
+mkdir -p hw2/output
+python3 hw2/main.py --variant
+python3 hw2/main.py build hw2/output/variant2_code.json --n 27 --k 15 --p 1/50 --seed 2
+```
