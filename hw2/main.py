@@ -1,5 +1,6 @@
 import argparse
 
+from bch_channel_cli import add_bch_channel_commands
 from bch_cli import add_bch_commands
 from linear_cli import add_linear_commands, run_prange
 from variant import print_variant
@@ -13,6 +14,7 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command")
     add_linear_commands(commands)
     add_bch_commands(commands)
+    add_bch_channel_commands(commands)
 
     args = parser.parse_args()
     if args.variant:
